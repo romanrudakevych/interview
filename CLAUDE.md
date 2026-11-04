@@ -106,7 +106,7 @@ would otherwise ship 2.7 MB gzipped to every visitor, so
 into gitignored `src/data/generated/`:
 
 - `index.<lang>.json` — `id`, `question`, `skills`, `keywords`, `difficulty`, `rating`
-  for all 3,556 questions (~100 KB gz per language). Imported eagerly by
+  for all 3,576 questions (~100 KB gz per language). Imported eagerly by
   `QuestionsContext`; this is all that filtering, search, Analytics, Home totals and
   Collections ever need.
 - `bodies/<lang>/000.json`…`035.json` — `shortAnswer`/`longAnswer`/`codeExample` as
@@ -267,9 +267,9 @@ native `<select>`, for free keyboard/screen-reader behavior.
 ### Translated question content
 
 The same selector also switches **question content**. `ru` is the source bank
-(`src/data/questions.js`, all 3,556 questions); `cs`, `en` and `uk` each carry translations
+(`src/data/questions.js`, all 3,576 questions); `cs`, `en` and `uk` each carry translations
 in `src/data/translations/<lang>.js`. **All three claim all 15 skills and cover the whole
-bank — 3,556 of 3,556 questions each**, so every locale now shows every question.
+bank — 3,576 of 3,576 questions each**, so every locale now shows every question.
 
 **A question with no translation is hidden, not fallen back** — the mechanism still
 matters even though nothing is currently hidden, because it is what a partially translated
@@ -309,14 +309,15 @@ skill it is tagged with.
 - Translating `question` text is also what keeps **search** working: `useFilteredQuestions`
   substring-matches `question.question`, so a Czech user typing Czech finds Czech questions.
 
-**Node.js** (ids 3368–3532, 3540–3556) is the newest block and the only one written by hand rather
+**Node.js** (ids 3368–3532, 3540–3576) is the newest block and the only one written by hand rather
 than scraped. It deliberately holds adjacent back-end topics too — Express.js middleware
 (3384–3387), databases/SQL (3392–3397, 3540–3556) and web basics — CORS, REST methods, DNS
 (3398–3401) —, NestJS (3433–3434), core JavaScript and Web Workers (3435–3448),
 microservices architecture (3449–3452, 3525–3532), CI, Docker and deployment strategies
 (3453–3455) and web security (3456–3460) under the Node.js tag rather than skills of their own. The block is appended after id 3367 and Node.js is last in `SKILLS`; the appended
 JavaScript questions (3533–3539) follow it in `rawQuestions`, and after them a second
-Node.js run (3540–3556, transactions, isolation, indexes, replication, sharding) under a
+Node.js run (3540–3576: transactions, isolation, indexes, replication, sharding, then
+runtime, npm, auth and API-design questions from 3557) under a
 `Node.js (continued)` banner. Ids 3383 (`string` vs
 `String`) and 3444 (abstract class vs interface) are really TypeScript questions and are
 tagged with both skills, so they also list under TypeScript.
