@@ -17,4 +17,5 @@ export const SKILLS = [
   "Webpack",
   "Networks",
   "Node.js",
+  "Kotlin",
 ];

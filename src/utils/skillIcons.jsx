@@ -12,6 +12,7 @@ import {
   SiKubernetes,
   SiWebpack,
   SiNodedotjs,
+  SiKotlin,
 } from "react-icons/si";
 import { GitBranch, Network, Workflow } from "lucide-react";
 
@@ -33,6 +34,7 @@ export const SKILL_META = {
   Webpack: { icon: SiWebpack, color: "#8DD6F9" },
   Networks: { icon: Network, color: "#0EA5E9" },
   "Node.js": { icon: SiNodedotjs, color: "#5FA04E" },
+  Kotlin: { icon: SiKotlin, color: "#7F52FF" },
 };
 
 export function SkillIcon({ skill, size = 16, ...props }) {
