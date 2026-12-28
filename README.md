@@ -123,7 +123,6 @@ npm run dev        # start the dev server with HMR — http://localhost:5173
 | `npm run test:watch` | Re-run affected tests as files change                        |
 | `npm run test:coverage` | Run with coverage; fails below the configured thresholds  |
 | `npm run build:data` | Regenerate the split question data (runs automatically before dev/build) |
-| `npm run deploy`  | Build and publish `dist/` to the `gh-pages` branch              |
 
 One script is deliberately **not** an npm script, so that no build ever needs the
 network: `scripts/import-resources.mjs`, which regenerates `src/data/resources.js`
@@ -142,12 +141,16 @@ the generated data file.
 The app is a static SPA and is hosted on GitHub Pages at
 **https://romanrudakevych.github.io/interview/**.
 
-```bash
-npm run deploy   # runs the build, then pushes dist/ to the gh-pages branch
-```
+Deployment is automatic: every push to `master` that passes CI is published by
+the `deploy` job in `.github/workflows/ci.yml`. It ships the same `dist/` the
+checks just built, using `actions/upload-pages-artifact` and
+`actions/deploy-pages`. Pull requests are checked but never deployed. To
+re-deploy without a new commit, run the **CI** workflow by hand from the Actions
+tab on `master`.
 
 One-time setup on GitHub: **Settings → Pages → Build and deployment → Source:
-"Deploy from a branch"**, branch **`gh-pages`**, folder **`/ (root)`**.
+"GitHub Actions"**. The old `gh-pages` branch is not served after that switch and
+can be deleted.
 
 How it works:
 
@@ -157,8 +160,8 @@ How it works:
 - `public/404.html` + a small decoder snippet in `index.html` implement the
   [spa-github-pages](https://github.com/rafgraph/spa-github-pages) redirect so deep
   links (e.g. `/interview/knowledge-base/questions/994`) don't 404 on refresh.
-- `gh-pages -d dist --nojekyll` publishes the build (the `--nojekyll` flag keeps
-  Vite's `_`-prefixed asset files servable).
+- Deploying from an Actions artifact skips Jekyll entirely, so Vite's
+  `_`-prefixed asset files are served without a `.nojekyll` file.
 
 ## Architecture
 
@@ -280,7 +283,9 @@ Every push to `master` and every pull request runs lint, the suite with
 coverage, the worker's own coverage check and a production build
 (`.github/workflows/ci.yml`, Node 22.x). The coverage report is uploaded as an
 artifact, which is what you want when a threshold fails and the summary alone
-doesn't say which lines went uncovered.
+doesn't say which lines went uncovered. Pushes to `master` then deploy to
+GitHub Pages once both CI jobs pass, and Dependabot (`.github/dependabot.yml`)
+opens weekly update PRs for npm packages and GitHub Actions.
 
 Two notes for whoever runs this next:
 
@@ -298,7 +303,8 @@ Two notes for whoever runs this next:
 ## Project structure
 
 ```
-.github/workflows/ci.yml     # lint + tests + coverage + build, on push and PR
+.github/workflows/ci.yml     # lint + tests + coverage + build on push and PR; deploys master to Pages
+.github/dependabot.yml       # weekly npm + GitHub Actions update PRs
 screenshots/                 # images used by this README
 public/                      # favicon + 404.html (SPA redirect for GitHub Pages)
 scripts/

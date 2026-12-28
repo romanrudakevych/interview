@@ -22,6 +22,12 @@ npm only fires `pre<exact script name>` — `pretest` alone would leave
 
 `.github/workflows/ci.yml` runs lint, `test:coverage`, `test:coverage:worker` and
 the production build on every push to `master` and every pull request (Node 22.x).
+**It is also the deploy**: on `master` (push or manual `workflow_dispatch`) the
+`check` job uploads its `dist/` as a Pages artifact, and `deploy` publishes it
+with `actions/deploy-pages` after both jobs pass. The workflow token is
+`contents: read`; only `deploy` gets `pages: write` + `id-token: write`. Pages'
+source must be "GitHub Actions" — there is no `npm run deploy` or `gh-pages`
+branch any more. `.github/dependabot.yml` opens weekly npm and Actions updates.
 Lint is gated on errors, not warnings: the 7 documented
 `react/only-export-components` warnings are intentional, so `--deny-warnings`
 would fail the build today.
