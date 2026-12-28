@@ -4,6 +4,13 @@ on:
   push:
     branches: [master]
   pull_request:
+  # Re-deploy master by hand (e.g. after changing the Pages settings) without
+  # pushing a commit. The deploy job's condition still limits it to master.
+  workflow_dispatch:
+
+# Read-only by default. The deploy job asks for the two extra scopes it needs.
+permissions:
+  contents: read
 
 # A new push to a PR makes the in-flight run pointless — cancel it rather than
 # queue behind it. Never cancel a run on master, which is the record of what the
@@ -54,6 +61,14 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Only a master build is published, so only master uploads the site.
+      # The artifact is the exact dist/ that the checks above just passed.
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/
+
       - name: Upload coverage report
         # Useful on a failure, when the summary alone doesn't say which lines
         # went uncovered.
@@ -95,3 +110,32 @@ jobs:
         # Covers build:data too, via the prebuild hook — so this also proves the
         # generator runs on the documented minimum.
         run: npm run build
+
+  deploy:
+    # Publishes the dist/ built and checked by `check`, after both jobs pass.
+    # Pages must be set to Settings → Pages → Source: "GitHub Actions"; the
+    # old gh-pages branch is no longer served once that switch is made.
+    name: Deploy to GitHub Pages
+    needs: [check, build-on-minimum]
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      pages: write
+      id-token: write
+
+    # One deploy at a time, and never cancel one halfway: a newer push queues
+    # behind it and then publishes its own build.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
